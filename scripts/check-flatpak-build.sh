@@ -6,6 +6,13 @@ test -x "$build_dir/files/bin/megasync"
 test -x "$build_dir/files/bin/mega-desktop-app-gfxworker"
 test -s "$build_dir/files/share/applications/nz.mega.MEGAsync.desktop"
 test -s "$build_dir/files/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png"
+version="$(flatpak build --runtime --readonly --env=QT_QPA_PLATFORM=offscreen \
+    "$build_dir" /app/bin/megasync --version)"
+printf '%s\n' "$version"
+if [[ "$version" != "MEGA v7.0.0.3-naridal (8576e53)" ]]; then
+    echo "Unexpected downstream display version" >&2
+    exit 1
+fi
 for resource in common qml light dark; do
     test -s "$build_dir/files/share/megasync/resources/Resources_${resource}.rcc"
 done
@@ -28,6 +35,10 @@ flatpak build --runtime --readonly \
 status=$?
 set -e
 cat smoke-test.log
+if ! grep -Eq 'Version string: 7\.0\.0 +Version code: 70000\.3-0 +User-Agent: MEGAsync/7\.0\.0\.3 ' smoke-test.log; then
+    echo "Upstream numeric/protocol version changed unexpectedly" >&2
+    exit 1
+fi
 if [[ "$status" -ne 124 ]]; then
     echo "Headless startup failed with exit status $status" >&2
     exit "$status"

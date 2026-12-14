@@ -270,6 +270,8 @@ modules:
         path: patches/flatpak-layout.patch
       - type: patch
         path: patches/flatpak-folder-icon.patch
+      - type: patch
+        path: patches/flatpak-display-version.patch
       - type: dir
         path: packaging/tests/folder-icon
         dest: folder-icon-tests

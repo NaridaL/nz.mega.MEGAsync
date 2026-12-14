@@ -7,6 +7,12 @@ The manifest pins **MEGAsync 7.0.0.3**, its MEGA SDK submodule and all additiona
 dependency sources. It uses the **KDE 6.10 / Qt 6** runtime, application ID
 `nz.mega.MEGAsync`, and Flatpak branch `test`.
 
+The downstream display version is `7.0.0.3-naridal`, shown in the tray tooltip,
+`--version`, changelog heading and AppStream release metadata. A separate display
+string preserves upstream numeric version codes, the SDK user agent and local
+HTTP protocol version. After installing an updated build, fully quit and restart
+MEGAsync to replace the running tray process; no sync recreation is needed.
+
 ## Get a test bundle
 
 The [replacement x86_64 test bundle, `7.0.0.3-test3`](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342/artifacts/16736008229)

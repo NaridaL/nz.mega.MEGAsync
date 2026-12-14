@@ -1,0 +1,71 @@
+diff --git a/src/MEGASync/control/Preferences/Preferences.h b/src/MEGASync/control/Preferences/Preferences.h
+--- a/src/MEGASync/control/Preferences/Preferences.h
++++ b/src/MEGASync/control/Preferences/Preferences.h
+@@ -597,6 +597,7 @@
+     static const int VERSION_RC;
+     static const int BUILD_ID;
+     static const QString VERSION_STRING;
++    static const QString DISPLAY_VERSION_STRING;
+     static QString SDK_ID;
+     static const QString CHANGELOG;
+     static const QString TRANSLATION_FOLDER;
+diff --git a/src/MEGASync/control/Preferences/Preferences.cpp b/src/MEGASync/control/Preferences/Preferences.cpp
+--- a/src/MEGASync/control/Preferences/Preferences.cpp
++++ b/src/MEGASync/control/Preferences/Preferences.cpp
+@@ -55,6 +55,8 @@
+ // Format: "VER_MAJOR.VER_MINOR.VER_MICRO"
+ const QString Preferences::VERSION_STRING =
+     QString::fromLatin1("%1.%2.%3").arg(VER_MAJOR).arg(VER_MINOR).arg(VER_MICRO);
++const QString Preferences::DISPLAY_VERSION_STRING =
++    QString::fromUtf8(VER_PRODUCTVERSION_STR) + QStringLiteral("-naridal");
+ QString Preferences::SDK_ID = QString::fromUtf8(VER_SDK_ID);
+ const QString Preferences::CHANGELOG = QString::fromUtf8(VER_CHANGES_NOTES);
+ 
+diff --git a/src/MEGASync/MegaApplication.cpp b/src/MEGASync/MegaApplication.cpp
+--- a/src/MEGASync/MegaApplication.cpp
++++ b/src/MEGASync/MegaApplication.cpp
+@@ -241,7 +241,7 @@
+ 
+     if (args.contains(QLatin1String("--version")))
+     {
+-        QTextStream(stdout) << getMEGAString() << " v" << Preferences::VERSION_STRING << " ("
++        QTextStream(stdout) << getMEGAString() << " v" << Preferences::DISPLAY_VERSION_STRING << " ("
+                             << Preferences::SDK_ID << ")" << Qt::endl;
+         ::exit(0);
+     }
+@@ -1194,7 +1194,7 @@
+ 
+     QString tooltip = QString::fromUtf8("%1 %2\n")
+                           .arg(QString::fromUtf8("MEGA"))
+-                          .arg(Preferences::VERSION_STRING);
++                          .arg(Preferences::DISPLAY_VERSION_STRING);
+ 
+     if (updateAvailable)
+     {
+@@ -1263,7 +1263,7 @@
+ 
+     mTrayIconManager->startAnimation(TrayIconManager::Animation::Progress);
+     mTrayIconManager->setTooltip(QCoreApplication::applicationName() + QString::fromUtf8(" ") +
+-                                 Preferences::VERSION_STRING + QString::fromUtf8("\n") +
++                                 Preferences::DISPLAY_VERSION_STRING + QString::fromUtf8("\n") +
+                                  tr("Logging in"));
+     mTrayIconManager->show();
+ 
+@@ -4532,7 +4532,7 @@
+         return;
+     }
+ 
+-    auto changeLogDialog = new ChangeLogDialog(Preferences::VERSION_STRING, Preferences::SDK_ID, Preferences::CHANGELOG);
++    auto changeLogDialog = new ChangeLogDialog(Preferences::DISPLAY_VERSION_STRING, Preferences::SDK_ID, Preferences::CHANGELOG);
+     DialogOpener::showDialog<ChangeLogDialog>(changeLogDialog);
+ }
+ 
+@@ -4895,7 +4895,7 @@
+     updateTrayIconMenu();
+ 
+     QString initialTooltip = QCoreApplication::applicationName() + QString::fromUtf8(" ") +
+-                             Preferences::VERSION_STRING + QString::fromUtf8("\n") + tr("Starting");
++                             Preferences::DISPLAY_VERSION_STRING + QString::fromUtf8("\n") + tr("Starting");
+ 
+     mTrayIconManager->setIconAndTooltip(QStringLiteral("synching"), initialTooltip);
+     mTrayIconManager->startAnimation(TrayIconManager::Animation::Progress);
