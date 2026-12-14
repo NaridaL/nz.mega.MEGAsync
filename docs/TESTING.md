@@ -17,11 +17,16 @@ does not represent MEGA or claim endorsement.
 
 ## Install
 
-The [verified replacement bundle, `7.0.0.3-test3`, is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342/artifacts/16736008229)
+The [verified replacement bundle, `7.0.0.3-naridal`, is available here](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49288093154/artifacts/16752955568)
 (GitHub sign-in required, expires January 13, 2027). It is about 34 MiB to
 download and 90 MiB installed, plus the KDE runtime if needed. Its
-[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342)
-identifies source revision `77e837d7d76370b067160574c77718a9620aea23`.
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49288093154)
+identifies source revision `81b757f996520d8772ee53a99a9e7d85f4a858d2`.
+The real exported tray tooltip and `--version` output show `7.0.0.3-naridal`;
+upstream numeric and protocol versions remain unchanged. After installing,
+fully quit and restart MEGAsync to replace the running tray process. Keep an
+already working sync: this display-only update requires no recreation or
+data deletion.
 Focused tests exercised the patched folder-icon handler and verified repair of
 the old override, normal-folder fallback, custom-icon preservation and
 byte-for-byte preservation of other metadata, including comments/line endings.

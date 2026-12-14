@@ -15,12 +15,13 @@ MEGAsync to replace the running tray process; no sync recreation is needed.
 
 ## Get a test bundle
 
-The [replacement x86_64 test bundle, `7.0.0.3-test3`](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342/artifacts/16736008229)
+The [replacement x86_64 test bundle, `7.0.0.3-naridal`](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49288093154/artifacts/16752955568)
 is ready for a **disposable-folder Desktop Mode test**. Its
-[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49254777342)
+[successful build run](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49288093154)
 passed focused folder-icon metadata tests, startup, real portal-bypass and live
 host-notification checks. It was built from revision
-`77e837d7d76370b067160574c77718a9620aea23`.
+`81b757f996520d8772ee53a99a9e7d85f4a858d2`.
+The actual exported tray tooltip and CLI display version were also verified.
 It has not been tested on Steam Deck hardware or published to the signed Pages
 remote. Permissions remain the same as `test2`; an icon-only update does not
 require recreating an already working direct-path sync.
