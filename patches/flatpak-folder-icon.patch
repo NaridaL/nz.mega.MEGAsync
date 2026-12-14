@@ -1,0 +1,103 @@
+diff --git a/src/MEGASync/platform/linux/DolphinFileManager.cpp b/src/MEGASync/platform/linux/DolphinFileManager.cpp
+--- a/src/MEGASync/platform/linux/DolphinFileManager.cpp
++++ b/src/MEGASync/platform/linux/DolphinFileManager.cpp
+@@ -1,6 +1,10 @@
+ #include "DolphinFileManager.h"
+ 
++#include <QDebug>
++#include <QFile>
+ #include <QProcess>
++#include <QLockFile>
++#include <QSaveFile>
+ 
+ const QString DolphinFileManager::ShowSelectedInFolderParam = QLatin1String("--select");
+ const QString DolphinFileManager::OpenNewWindowParam = QLatin1String("--new-window");
+@@ -22,6 +26,72 @@ void DolphinFileManager::changeFolderIcon(const QString& folderPath, const QString& iconPath)
+ {
+     if (folderPath.isEmpty()) { return; }
+ 
++    if (qEnvironmentVariableIsSet("FLATPAK_ID"))
++    {
++        // Host Dolphin cannot resolve /app. Restore its normal folder icon only
++        // when this package's previous build installed the broken override.
++        const auto metadataPath = folderPath + QStringLiteral("/.directory");
++        if (!QFile::exists(metadataPath))
++        {
++            return;
++        }
++
++        QLockFile lock(metadataPath + QStringLiteral(".lock"));
++        if (!lock.tryLock())
++        {
++            qWarning() << "Cannot lock Dolphin folder metadata for" << folderPath;
++            return;
++        }
++
++        QFile metadata(metadataPath);
++        if (!metadata.open(QIODevice::ReadOnly))
++        {
++            qWarning() << "Cannot read Dolphin folder metadata:" << metadata.errorString();
++            return;
++        }
++        const auto contents = metadata.readAll();
++        if (metadata.error() != QFileDevice::NoError)
++        {
++            qWarning() << "Cannot read Dolphin folder metadata:" << metadata.errorString();
++            return;
++        }
++        metadata.close();
++
++        QByteArray updated;
++        bool desktopEntry = false;
++        for (qsizetype offset = 0; offset < contents.size();)
++        {
++            auto end = contents.indexOf('\n', offset);
++            end = end < 0 ? contents.size() : end + 1;
++            const auto line = contents.mid(offset, end - offset);
++            const auto text = line.trimmed();
++            if (text.startsWith('['))
++            {
++                desktopEntry = text == QByteArrayLiteral("[Desktop Entry]");
++            }
++            // Keep every other byte, including comments and KDE-specific keys.
++            if (!desktopEntry ||
++                text != QByteArrayLiteral("Icon=/app/share/icons/hicolor/256x256/apps/nz.mega.MEGAsync.png"))
++            {
++                updated += line;
++            }
++            offset = end;
++        }
++        if (updated == contents)
++        {
++            return;
++        }
++
++        QSaveFile output(metadataPath);
++        if (!output.open(QIODevice::WriteOnly) || output.write(updated) != updated.size() ||
++            !output.commit())
++        {
++            qWarning() << "Cannot restore Dolphin folder icon for" << folderPath
++                       << output.errorString();
++        }
++        return;
++    }
++
+     QStringList programs = { QString::fromLatin1("kwriteconfig5"),
+                             QString::fromLatin1("kwriteconfig6") };
+ 
+diff --git a/src/MEGASync/syncs/control/SyncInfo.cpp b/src/MEGASync/syncs/control/SyncInfo.cpp
+--- a/src/MEGASync/syncs/control/SyncInfo.cpp
++++ b/src/MEGASync/syncs/control/SyncInfo.cpp
+@@ -124,6 +124,11 @@ void SyncInfo::activateSync(std::shared_ptr<SyncSettings> syncSetting)
+ {
+     // set sync UID
+-    if (syncSetting->getSyncID().isEmpty())
++    const bool newSync = syncSetting->getSyncID().isEmpty();
++    if (newSync)
+     {
+         syncSetting->setSyncID(QUuid::createUuid().toString().toUpper());
++    }
++    // Also repair old sandbox-only folder icon paths when saved Flatpak syncs reactivate.
++    if (newSync || qEnvironmentVariableIsSet("FLATPAK_ID"))
++    {
+         Platform::getInstance()->syncFolderAdded(syncSetting->getLocalFolder(), syncSetting->name(true), syncSetting->getSyncID());

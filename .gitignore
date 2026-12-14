@@ -2,5 +2,12 @@ build
 .flatpak-builder
 binary-cache
 build-dir/
+.build-sources/
+test-repo/
+*.flatpak
+*.flatpak.sha256
+build.log
+smoke-test.log
+__pycache__/
 docs/repo/.lock
 docs/repo/tmp/
