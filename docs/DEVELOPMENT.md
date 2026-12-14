@@ -179,11 +179,13 @@ inherit the secret value. The job has read-only Git contents access plus
 Pages/OIDC deployment permissions. Keep the `github-pages` deployment environment
 restricted to the default branch, especially if adding more workflows.
 
-Pages Actions mode and secret presence were confirmed during setup, but the
-secret's identity and the first real deployment cannot be verified until an
-eligible default-branch build runs. No merge or signed application deployment
-was performed as part of setup. The unsigned `test3` bundle above is already
-available independently.
+The [first default-branch publication](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49264389863)
+succeeded, including established-key validation and signed deployment.
+An [independent anonymous live-client check](https://github.com/NaridaL/nz.mega.MEGAsync/actions/runs/49280056710)
+then enumerated `app/nz.mega.MEGAsync/x86_64/test`, found it through Flatpak's
+AppStream search, and verified the component ID, desktop launchable and bundle
+ref in both modern and legacy signed catalogs. The repository is no longer
+empty. Actual Deck Discover behavior remains a separate client-side check.
 
 The deployed site is the durable source of prior signed history; do not replace
 it with a docs-only deployment. GitHub artifacts expire and are not the history
@@ -219,4 +221,35 @@ flatpak remote-add --user --if-not-exists naridal-megasync \
   https://naridal.github.io/nz.mega.MEGAsync/megasync.flatpakrepo
 flatpak install --user naridal-megasync nz.mega.MEGAsync//test
 flatpak update --user
+```
+
+### Discover does not show the application
+
+First close Discover and refresh only the per-user remote's catalog:
+
+```sh
+flatpak update --user --appstream naridal-megasync
+```
+
+Reopen Discover and search for MEGAsync. This does not reinstall the application,
+change sync relationships or delete data. If it still does not appear, record
+the refresh output and the result of:
+
+```sh
+flatpak remote-ls --user --app --columns=application,branch naridal-megasync
+```
+
+A missing-remote error means the name or installation scope differs; inspect
+Discover's configured sources rather than deleting/recreating a working sync.
+If enumeration lists the app but Discover does not, investigate its cache,
+selected source and any active filters rather than republishing unchanged data.
+
+Maintainers can run `Build test bundle` manually with `check-published-only`
+enabled to test the actual public Pages URL from a fresh anonymous installation.
+This skips both the build and publishing jobs, uses no signing secret, and
+checks ref enumeration, AppStream search and both signed catalog formats.
+The same probe can run locally where the public hostname is reachable:
+
+```sh
+python3 scripts/check-published-repository.py
 ```

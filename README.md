@@ -18,10 +18,15 @@ flatpak remote-add --user --if-not-exists naridal-megasync \
   https://naridal.github.io/nz.mega.MEGAsync/megasync.flatpakrepo
 ```
 
-After the first successful default-branch publication, you can install MEGAsync
-from Discover as usual. **The repository was initially empty; automatic
-publication is set up on this branch but has not yet run on `master`.** Until
-then, use the [downloadable test bundle and instructions](docs/TESTING.md).
+You can then install MEGAsync from Discover as usual. If it does not appear,
+close Discover, refresh the repository's application catalog, then reopen
+Discover and search for MEGAsync:
+
+```sh
+flatpak update --user --appstream naridal-megasync
+```
+
+This refreshes metadata only; it does not change your synced files.
 
 ## Permissions
 
