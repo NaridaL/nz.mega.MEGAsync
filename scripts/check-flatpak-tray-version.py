@@ -54,8 +54,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="megasync-tray-version-") as directory:
         command = [
             "flatpak", "build", "--runtime", "--readonly", "--socket=x11",
+            "--socket=session-bus",
             "--env=QT_QPA_PLATFORM=xcb",
-            "--env=QT_QPA_PLATFORMTHEME=xdgdesktopportal",
             "--env=XDG_CONFIG_HOME=/tmp/megasync-tray-config",
             "--env=XDG_CACHE_HOME=/tmp/megasync-tray-cache",
             "--env=XDG_DATA_HOME=/tmp/megasync-tray-data",
